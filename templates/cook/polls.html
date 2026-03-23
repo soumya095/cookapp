@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Polls & Feedback</h1>
+    <p class="text-gray-500 mt-1">Engage with your customers. Discover what they want to eat!</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <div class="lg:col-span-5 relative">
+        <div class="glass-card p-8 rounded-3xl shadow-xl sticky top-24 border-t-4 border-indigo-500">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Create New Poll</h2>
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                
+                {% for field in form %}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">{{ field.label }}</label>
+                        <div class="[&>input]:w-full [&>input]:px-4 [&>input]:py-3 [&>input]:bg-gray-50 [&>input]:border [&>input]:border-gray-200 [&>input]:rounded-xl [&>input]:focus:ring-2 [&>input]:focus:ring-indigo-500 [&>input]:focus:outline-none">
+                            {{ field }}
+                        </div>
+                    </div>
+                {% endfor %}
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg hover-lift mt-6">Launch Poll 🚀</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="lg:col-span-7 space-y-6">
+        <h2 class="text-2xl font-bold mb-6">Live & Past Polls</h2>
+        
+        {% for poll in polls %}
+            <div class="glass-card p-8 rounded-3xl shadow-lg relative group overflow-hidden border border-gray-100">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h3 class="font-extrabold text-2xl text-gray-800">{{ poll.question }}</h3>
+                        <p class="text-sm text-gray-500 font-medium mt-1">Published: {{ poll.date }}</p>
+                    </div>
+                    <form method="post" onsubmit="return confirm('Delete this poll?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="poll_id" value="{{ poll.id }}">
+                        <button type="submit" class="text-red-400 hover:text-red-600 bg-red-50 p-2 text-sm font-bold rounded-lg transition-colors border border-red-100">Delete</button>
+                    </form>
+                </div>
+                
+                <div class="space-y-4">
+                    {% for option in poll.options.all %}
+                        <div class="relative">
+                            <!-- Basic bar implementation based on vote percentage could go here, but omitted for simplicity -->
+                            <div class="flex justify-between items-center p-4 bg-gray-50 border border-gray-200 rounded-xl relative z-10 hover:bg-white hover:shadow-md transition-all">
+                                <span class="font-semibold text-gray-700 tracking-wide">{{ option.option_text }}</span>
+                                <span class="font-extrabold text-indigo-700 bg-indigo-100 px-3 py-1 rounded-lg">{{ option.votes.count }} {% if option.votes.count == 1 %}vote{% else %}votes{% endif %}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center p-12 glass-card rounded-2xl border-dashed border-2 border-gray-300">
+                <div class="text-5xl mb-4 opacity-50">📊</div>
+                <p class="text-gray-500 font-medium text-lg">No polls active.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

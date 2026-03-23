@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TiffinSathi Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #f3f4f6; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .gradient-text { background: linear-gradient(135deg, #4f46e5, #9333ea); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col pt-20">
+    <nav class="fixed w-full z-50 top-0 start-0 bg-white/80 backdrop-blur-md border-b border-gray-200 transition-all duration-300 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between p-4">
+            <a href="{% url 'home' %}" class="flex items-center space-x-3 rtl:space-x-reverse">
+                <span class="self-center text-3xl font-bold whitespace-nowrap gradient-text tracking-tight">TiffinSathi</span>
+            </a>
+            
+            <div class="flex md:order-2 space-x-3 rtl:space-x-reverse">
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 focus:ring-4 focus:outline-none focus:ring-indigo-300 font-medium rounded-full text-sm px-5 py-2.5 text-center shadow-lg hover-lift">Logout ({{ user.username }})</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 font-medium rounded-full text-sm px-5 py-2.5 text-center shadow-lg hover-lift">Login</a>
+                {% endif %}
+            </div>
+            
+            <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 border border-gray-100 rounded-lg bg-gray-50 md:bg-transparent">
+                    {% if user.is_authenticated %}
+                        {% if user.cook_profile %}
+                            <li><a href="{% url 'cook_dashboard' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Dashboard</a></li>
+                            <li><a href="{% url 'manage_customers' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Customers</a></li>
+                            <li><a href="{% url 'manage_menu' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Menu</a></li>
+                            <li><a href="{% url 'track_deliveries' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Deliveries</a></li>
+                            <li><a href="{% url 'cook_polls' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Polls</a></li>
+                        {% else %}
+                            <li><a href="{% url 'customer_dashboard' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Dashboard</a></li>
+                            <li><a href="{% url 'customer_wallet' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Wallet</a></li>
+                            <li><a href="{% url 'customer_polls' %}" class="block py-2 px-3 text-gray-700 rounded hover:text-indigo-600 md:p-0 transition-colors">Polls</a></li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                    <div class="p-4 rounded-xl shadow-sm border {% if message.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% else %}bg-green-50 text-green-800 border-green-200{% endif %} animate-fade-in-down flex items-center">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-6 mt-12 text-center text-gray-500 text-sm">
+        &copy; 2026 TiffinSathi Premium. All rights reserved.
+    </footer>
+</body>
+<script>
+    function toggleModal(modalID){
+        document.getElementById(modalID).classList.toggle("hidden");
+    }
+</script>
+</html>

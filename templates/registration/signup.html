@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="flex items-center justify-center min-h-[70vh]">
+    <div class="w-full max-w-lg glass-card p-10 rounded-3xl shadow-2xl relative overflow-hidden">
+        <h2 class="text-3xl font-extrabold mb-8 text-center gradient-text">Sign Up as {{ role }}</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-5">
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">{{ field.label }}</label>
+                    <div class="[&>input]:w-full [&>input]:px-4 [&>input]:py-3 [&>input]:bg-gray-50 [&>input]:border [&>input]:border-gray-200 [&>input]:rounded-xl [&>input]:focus:ring-2 [&>input]:focus:ring-indigo-500 [&>input]:focus:border-transparent [&>input]:transition-all">
+                        {{ field }}
+                    </div>
+                    {% if field.errors %}
+                        <p class="text-red-500 text-xs italic mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform transition hover:scale-[1.02] mt-4" type="submit">
+                Create Account
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

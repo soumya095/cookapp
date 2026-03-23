@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-10 text-center">
+    <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">Active Polls</h1>
+    <p class="text-gray-500 mt-2 text-lg">Have a say in the upcoming menus.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+    {% for poll in polls %}
+        <div class="glass-card p-8 rounded-3xl shadow-xl relative overflow-hidden transition-all hover-lift">
+            <h3 class="text-2xl font-extrabold mb-6 text-gray-800 leading-tight">{{ poll.question }}</h3>
+            
+            {% if poll.id in voted_polls_ids %}
+                <div class="bg-green-100 text-green-800 p-4 rounded-xl mb-6 text-center font-bold border border-green-200 shadow-inner">
+                    <span class="mr-2">🎉</span> Thanks for voting!
+                </div>
+                <ul class="space-y-3">
+                    {% for option in poll.options.all %}
+                        <li class="flex justify-between items-center text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <span class="font-semibold">{{ option.option_text }}</span>
+                            <span class="font-extrabold bg-white px-3 py-1 rounded shadow-sm text-indigo-600">{{ option.votes.count }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        {% for option in poll.options.all %}
+                            <label class="flex items-center space-x-4 p-4 border-2 border-gray-100 rounded-xl bg-white hover:bg-indigo-50 hover:border-indigo-200 cursor-pointer transition-all group">
+                                <input type="radio" name="option_id" value="{{ option.id }}" class="w-6 h-6 text-indigo-600 focus:ring-indigo-500 border-gray-300" required>
+                                <span class="font-bold text-gray-700 group-hover:text-indigo-800 text-lg">{{ option.option_text }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold py-4 px-4 rounded-xl shadow-lg transform transition hover:scale-[1.02]">Cast Your Vote</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="col-span-2 text-center py-20 bg-gray-50 rounded-3xl border-dashed border-2 border-gray-300">
+            <div class="text-7xl mb-6 opacity-30">🤔</div>
+            <p class="text-2xl font-bold text-gray-500">There are no active polls right now.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
